@@ -1,0 +1,41 @@
+# 真实数据 / 密钥 / 个人配置（绝不入库）
+config.json
+wechat_whitelist.txt
+wechat_style.txt
+config.json.bak*
+*_bak_config_*.json
+*.env
+.env*
+
+# 运行时数据、聊天库、日志、截图
+data/
+runtime/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# 备份、诊断产物、本机残留
+backups/
+diagnostics/
+fixtures/out/
+_smoke/
+stickers/
+_C盘残留*/
+快捷方式/
+*.bak
+*.zip
+*.lnk
+
+# Python / 打包
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+build/

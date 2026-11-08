@@ -1,0 +1,99 @@
+{
+  "_说明": "config.example.json —— 新机器/新部署的起点配置（2026-10-29）。复制为 config.json 后再改。真实密钥不要写在这里：放用户环境变量 WXAI_API_KEY（DeepSeek/OpenAI 官网获取），程序会自动读取并只显示掩码。所有高风险功能（主动聊天/自动切会话/前台抢占/真实发送）在示例里均为默认关闭或最小化，确认测试通过后再逐项打开。",
+
+  "dry_run": true,
+  "_dry_run说明": "true = 演练模式：只发现消息、生成回复、写入面板，绝不真发。首次部署/改配置后先跑演练，验收通过再改 false。",
+
+  "api": {
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "_api_key说明": "留空！密钥放环境变量 WXAI_API_KEY（次选 DEEPSEEK_API_KEY / OPENAI_API_KEY）。",
+    "model": "deepseek-chat",
+    "timeout": 20
+  },
+
+  "safety": {
+    "hotkey": "ctrl+alt+shift+q",
+    "_hotkey说明": "全局急停键，任何时候按下立即停止一切动作。",
+    "allow_foreground_steal": false,
+    "_allow_foreground_steal说明": "false = 绝不抢前台（最安全）。真实发送必须借前台 0.5 秒，验收通过后再开 true。",
+    "confirm_on_start": true
+  },
+
+  "privacy": {
+    "enabled": true,
+    "forbidden_words": ["你的真实姓名", "你的学校全称"],
+    "_forbidden_words说明": "必填！替换成真实姓名/单位/学校/住址关键词，逗号分隔，只在本地比对、不上传。",
+    "block_personal_info": true,
+    "never_admit_identity": true
+  },
+
+  "engine": {
+    "mode": "current",
+    "_mode说明": "current = 只回当前打开的会话（最安全，零切换）。auto 会自动扫描切会话，属高风险，默认关。",
+    "idle_threshold": 90,
+    "_idle_threshold说明": "用户最后动鼠标/键盘不足这么多秒，程序不抢前台。90 秒是实测舒适值。",
+    "max_sessions_per_cycle": 1,
+    "restore_session_after_switch": true,
+    "reply_to_pending_on_start": false,
+    "use_mouse_click": false,
+    "revive_hidden_window": false,
+    "warmup_ocr": true,
+    "read_source": "db",
+    "auto_discover_from_db": true,
+    "db_max_age_min": 720,
+    "max_stale_ocr_s": 60,
+    "sig_tol": 40
+  },
+
+  "web": {
+    "host": "127.0.0.1",
+    "_host说明": "只绑本机。改 0.0.0.0 会把能触发真实发送的面板暴露到局域网，强烈不建议。",
+    "port": 8765,
+    "auto_open_browser": true
+  },
+
+  "reply": {
+    "poll_interval": 0.5,
+    "idle_poll_interval": 1.5,
+    "min_reply_gap": 45,
+    "max_replies_per_hour": 20,
+    "max_replies_per_day": 120,
+    "reply_delay_min": 0.4,
+    "reply_delay_max": 1.6,
+    "quiet_hours": [1, 2, 3, 4, 5, 6],
+    "whitelist_file": "wechat_whitelist.txt",
+    "style_file": "wechat_style.txt",
+    "reply_to_unknown": false,
+    "dedup_window": 90,
+    "context_rounds": 12,
+    "multi_message": true,
+    "messages_min": 2,
+    "messages_max": 6,
+    "part_gap_min": 0.45,
+    "part_gap_max": 1.1,
+    "proactive_reply": false,
+    "_proactive_reply说明": "主动巡检：高风险，默认关。要开先看使用说明里的风险一节。",
+    "proactive_interval": 300,
+    "proactive_chat": false,
+    "_proactive_chat说明": "主动发起聊天：最高风险，默认关。开了程序会在没人说话时主动找白名单联系人。",
+    "proactive_chat_interval": 1800
+  },
+
+  "store": {
+    "db_file": "data/assistant.db",
+    "_db_file说明": "P0-1 目录分层后建议改为 runtime/assistant.db（用 migrate_to_runtime.py 迁移，改前自动备份）。",
+    "keep_days": 90
+  },
+
+  "queue": {
+    "max_retries": 5,
+    "backoff_seconds": [5, 30, 120, 600, 1800],
+    "dead_letter_after": 5,
+    "max_queue_size": 500
+  },
+
+  "watchdog": {
+    "enabled": true
+  }
+}

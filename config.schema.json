@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "微信AI助手 v4 配置",
+  "description": "config.json 的结构定义（2026-10-29 升级任务书 P0-2）。本文件供编辑器提示与外部工具校验；运行时硬校验以 config_check.py 为准（规则更细，含策略组合检查）。",
+  "type": "object",
+  "properties": {
+    "_说明": { "type": "string" },
+    "dry_run": {
+      "type": "boolean",
+      "default": true,
+      "description": "true=演练模式，只识别生成不入队发送。自动化测试必须为 true。"
+    },
+    "api": {
+      "type": "object",
+      "properties": {
+        "base_url": { "type": "string", "pattern": "^https?://" },
+        "api_key": {
+          "type": "string",
+          "default": "",
+          "description": "留空！真实密钥放用户环境变量 WXAI_API_KEY（见 secret.py）。明文写入虽兼容但不安全。"
+        },
+        "model": { "type": "string", "minLength": 1 },
+        "timeout": { "type": "number", "minimum": 3, "maximum": 120 }
+      },
+      "required": ["base_url", "model", "timeout"]
+    },
+    "safety": {
+      "type": "object",
+      "properties": {
+        "hotkey": { "type": "string", "minLength": 1 },
+        "allow_foreground_steal": { "type": "boolean" },
+        "confirm_on_start": { "type": "boolean" }
+      },
+      "required": ["hotkey"]
+    },
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "forbidden_words": { "type": "array", "items": { "type": "string" } },
+        "block_personal_info": { "type": "boolean" },
+        "never_admit_identity": { "type": "boolean" }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["current", "auto"] },
+        "idle_threshold": { "type": "number", "minimum": 0, "recommendedMinimum": 30 },
+        "max_sessions_per_cycle": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "restore_session_after_switch": { "type": "boolean" },
+        "reply_to_pending_on_start": { "type": "boolean" },
+        "use_mouse_click": { "type": "boolean" },
+        "revive_hidden_window": { "type": "boolean" },
+        "warmup_ocr": { "type": "boolean" },
+        "read_source": { "enum": ["db", "ocr"] },
+        "auto_discover_from_db": { "type": "boolean" },
+        "db_max_age_min": { "type": "number", "minimum": 1 },
+        "max_stale_ocr_s": { "type": "number", "minimum": 5 },
+        "sig_tol": { "type": "number", "minimum": 1 }
+      },
+      "required": ["mode", "idle_threshold", "max_sessions_per_cycle"]
+    },
+    "layout": { "type": "object" },
+    "web": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "description": "强烈建议 127.0.0.1。0.0.0.0 会把面板暴露到局域网。"
+        },
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+        "auto_open_browser": { "type": "boolean" }
+      },
+      "required": ["host", "port"]
+    },
+    "reply": {
+      "type": "object",
+      "properties": {
+        "poll_interval": { "type": "number", "exclusiveMinimum": 0 },
+        "idle_poll_interval": { "type": "number", "exclusiveMinimum": 0 },
+        "min_reply_gap": { "type": "number", "minimum": 5 },
+        "max_replies_per_hour": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "max_replies_per_day": { "type": "integer", "minimum": 0 },
+        "reply_delay_min": { "type": "number", "minimum": 0 },
+        "reply_delay_max": { "type": "number", "minimum": 0 },
+        "quiet_hours": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 23 }
+        },
+        "whitelist_file": { "type": "string" },
+        "style_file": { "type": "string" },
+        "reply_to_unknown": { "type": "boolean" },
+        "dedup_window": { "type": "number", "minimum": 0 },
+        "context_rounds": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "multi_message": { "type": "boolean" },
+        "messages_min": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "messages_max": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "part_gap_min": { "type": "number", "minimum": 0 },
+        "part_gap_max": { "type": "number", "minimum": 0 },
+        "proactive_reply": { "type": "boolean", "description": "主动巡检：高风险，默认应关" },
+        "proactive_interval": { "type": "number", "minimum": 30 },
+        "proactive_chat": { "type": "boolean", "description": "主动发起聊天：高风险，默认应关" },
+        "proactive_chat_interval": { "type": "number", "minimum": 120 },
+        "kind_policy": { "type": "object" }
+      },
+      "required": ["min_reply_gap", "max_replies_per_hour"]
+    },
+    "store": {
+      "type": "object",
+      "properties": {
+        "db_file": { "type": "string", "minLength": 1 },
+        "keep_days": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["db_file"]
+    },
+    "queue": {
+      "type": "object",
+      "description": "SQLite 待发队列（P0-4）。所有键可选，缺省用内置保守值。",
+      "properties": {
+        "max_retries": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "backoff_seconds": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "description": "指数退避序列，默认 [5,30,120,600,1800]"
+        },
+        "dead_letter_after": { "type": "integer", "minimum": 1 },
+        "max_queue_size": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "watchdog": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "run": {
+      "type": "object",
+      "description": "运行目录（P0-1 目录分层）。",
+      "properties": {
+        "runtime_dir": { "type": "string", "default": "data", "description": "缺省仍为 data/，迁移见 migrate_to_runtime.py" },
+        "diagnostics_dir": { "type": "string", "default": "diagnostics" }
+      }
+    }
+  }
+}
